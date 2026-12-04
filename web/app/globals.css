@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/* ============================================================
+   CareerOS design tokens
+   One place to change the palette and typography later.
+   The light values are used by the registration and legal pages.
+   The landing page scopes the dark theme through .landing below.
+   ============================================================ */
+@theme {
+  --color-canvas: #faf9f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f4f1;
+  --color-ink: #111114;
+  --color-ink-soft: #5b5e6b;
+  --color-line: #e7e5e0;
+  --color-line-strong: #d8d5cf;
+  --color-accent: #6d28d9;
+  --color-accent-hover: #5b21b6;
+  --color-accent-soft: #f2ecff;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+}
+
+/* ============================================================
+   Landing theme scope
+   Overriding the semantic tokens keeps every landing component on
+   one palette without changing the light-themed product pages.
+   ============================================================ */
+.landing {
+  --color-canvas: #080b12;
+  --color-surface: #111722;
+  --color-surface-2: #0c121c;
+  --color-ink: #f8fafc;
+  --color-ink-soft: #94a3b8;
+  --color-line: #202938;
+  --color-line-strong: #2c3849;
+  --color-accent: #14b8a6;
+  --color-accent-hover: #2dd4bf;
+  --color-accent-soft: rgba(20, 184, 166, 0.12);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keeps anchor targets clear of the sticky header. */
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* The landing page is the only dark surface, so repaint the overscroll
+     area too. :has() leaves the light-themed routes untouched. */
+  body:has(.landing) {
+    background-color: #080b12;
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: #ddd0ff;
+    color: #111114;
+  }
+
+  .landing ::selection {
+    background: rgba(45, 212, 191, 0.35);
+    color: #f8fafc;
+  }
+
+  /* Keyboard users always get a visible focus ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Skip link: hidden until it receives keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: #ffffff;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ============================================================
+   Landing motion
+   Reveal wrappers start hidden and are marked visible by an
+   IntersectionObserver. Everything remains visible without JS.
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0ms),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Progress bars fill when their reveal container enters the viewport.
+   Defaulting to the filled state keeps newly mounted content correct. */
+.bar-fill {
+  width: var(--bar-w, 100%);
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 150ms);
+}
+
+.reveal:not(.is-visible) .bar-fill {
+  transform: scaleX(0);
+}
+
+.chart-bar {
+  transform: scaleY(1);
+  transform-origin: bottom center;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 100ms);
+}
+
+.reveal:not(.is-visible) .chart-bar {
+  transform: scaleY(0);
+}
+
+.ring-progress {
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) 200ms;
+}
+
+.reveal:not(.is-visible) .ring-progress {
+  stroke-dashoffset: var(--ring-full, 999);
+}
+
+@keyframes landing-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: landing-fade-in 320ms ease-out both;
+}
+
+/* ============================================================
+   Landing surface details
+   ============================================================ */
+.landing-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 62% at 50% 0%,
+    #000 30%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 62% at 50% 0%,
+    #000 30%,
+    transparent 78%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .bar-fill,
+  .chart-bar,
+  .ring-progress {
+    transform: none;
+    transition: none;
+  }
+}
